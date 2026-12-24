@@ -262,3 +262,5 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in oklc
 .persona-popover { max-height: var(--radix-popover-content-available-height); display: flex; flex-direction: column; }
 .persona-popover .profile-search, .persona-popover .profile-list-footer { flex-shrink: 0; }
 .persona-popover .profile-list { min-height: 0; flex: 1 1 auto; }
+.persona-profile-icon { flex-shrink: 0; }
+.profile-option-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
