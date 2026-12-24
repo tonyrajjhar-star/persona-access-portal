@@ -264,3 +264,17 @@ button:focus-visible, input:focus-visible { outline: 3px solid color-mix(in oklc
 .persona-popover .profile-list { min-height: 0; flex: 1 1 auto; }
 .persona-profile-icon { flex-shrink: 0; }
 .profile-option-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* Compact sign-in card: reduce vertical spacing while keeping readable controls. */
+.login-card { padding-top: 22px; padding-bottom: 14px; }
+.login-card .login-heading h2 { margin-bottom: 8px; }
+.login-card .persona-fieldset { margin-top: 16px; margin-bottom: 12px; }
+.login-card .persona-fieldset legend { margin-bottom: 8px; }
+.login-card .persona-trigger { min-height: 46px; padding-top: 10px; padding-bottom: 10px; }
+.login-card .persona-guidance { margin-top: 8px; }
+.login-card .form-field { margin-top: 14px; }
+.login-card .input-shell { min-height: 46px; margin-top: 6px; }
+.login-card .input-shell input { padding-top: 10px; padding-bottom: 10px; }
+.login-card .remember-option { margin-top: 14px; margin-bottom: 15px; }
+.login-card .sign-in-button { height: 46px; }
+.login-card .security-note { margin-top: 12px; }
