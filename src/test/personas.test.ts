@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { toggleProfile, validateLogin } from "@/lib/personas";
+import { canEnterCredentials, toggleProfile, validateLogin } from "@/lib/personas";
 
 describe("Persona selection", () => {
+  it("unlocks credentials only while at least one profile is selected", () => {
+    expect(canEnterCredentials([])).toBe(false);
+    expect(canEnterCredentials(["Business"])).toBe(true);
+    expect(canEnterCredentials(toggleProfile(["Business"], "Business"))).toBe(false);
+  });
   it("requires at least one profile before credential sign-in", () => {
     expect(validateLogin([], "someone@bankx.com", "password")).toBe("Select at least one profile for your persona.");
   });

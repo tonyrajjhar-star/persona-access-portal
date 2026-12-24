@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, BriefcaseBusiness, Check, Database, Eye, EyeOff, Layers, LockKeyhole, Mail, Network, Settings2, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, Network, ShieldCheck, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { profiles, toggleProfile, validateLogin, type Profile } from "@/lib/personas";
+import { profiles, toggleProfile, validateLogin, canEnterCredentials, type Profile } from "@/lib/personas";
+import { PersonaSelector } from "@/components/persona-selector";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -16,7 +17,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const profileIcons = { Business: BriefcaseBusiness, Operations: Settings2, Data: Database, Technology: Layers };
 const nodes = [[78,154],[298,99],[518,220],[850,176],[232,352],[453,464],[916,531],[629,619],[122,576]];
 
 function BrandPanel() {
@@ -42,6 +42,13 @@ function Index() {
   const [recoveryOpen, setRecoveryOpen] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+  const credentialsEnabled = canEnterCredentials(selected);
+  function changeProfiles(next: Profile[]) {
+    setSelected(next);
+    setError("");
+    setNotice("");
+    if (!next.length) { setPassword(""); setShowPassword(false); }
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,21 +63,14 @@ function Index() {
       <header className="login-heading"><h2>Welcome back</h2><p>Sign in to BANKX.</p></header>
       <form onSubmit={submit} noValidate>
         <fieldset className="persona-fieldset"><legend>Your persona <span>Select one or more profiles</span></legend>
-          <div className="profile-grid">{profiles.map(profile => {
-            const Icon = profileIcons[profile]; const active = selected.includes(profile);
-            return <label className={`profile-option${active ? " selected" : ""}`} key={profile}>
-              <input type="checkbox" checked={active} onChange={() => {setSelected(toggleProfile(selected, profile)); setError(""); setNotice("");}} aria-label={profile}/>
-              <Icon size={20} strokeWidth={1.7}/><span>{profile}</span><span className="profile-check">{active && <Check size={11} strokeWidth={3}/>}</span>
-            </label>;
-          })}</div>
-          <div className="persona-summary" aria-live="polite"><span className="summary-dot"/>{selected.length ? <><strong>{selected.join(" + ")}</strong><span> persona</span></> : "One workspace. A persona that fits your role."}</div>
+          <PersonaSelector options={profiles} selected={selected} onToggle={profile => { const confirmed = profiles.find(item => item === profile); if (confirmed) changeProfiles(toggleProfile(selected, confirmed)); }} onClear={() => changeProfiles([])}/>
         </fieldset>
-        <div className="form-field"><label htmlFor="username">Username or work email</label><div className="input-shell"><Mail size={21}/><input id="username" name="username" autoComplete="username" placeholder="you@bankx.com" value={username} onChange={e => { setUsername(e.target.value); setError(""); }} aria-invalid={!!error} /></div></div>
-        <div className="form-field password-field"><div className="field-label-row"><label htmlFor="password">Password</label><button type="button" className="text-button" onClick={() => setRecoveryOpen(true)}>Forgot password?</button></div><div className="input-shell"><LockKeyhole size={21}/><input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={e => {setPassword(e.target.value); setError("");}} aria-invalid={!!error}/><button className="visibility-button" type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={21}/> : <Eye size={21}/>}</button></div></div>
-        <label className="remember-option"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)}/><span className="remember-check">{remember && <Check size={15} strokeWidth={3}/>}</span><span>Remember me on this device</span></label>
+        <div className="form-field"><label htmlFor="username">Username or work email</label><div className="input-shell"><Mail size={21}/><input id="username" name="username" disabled={!credentialsEnabled} autoComplete="username" placeholder="you@bankx.com" value={username} onChange={e => { setUsername(e.target.value); setError(""); }} aria-invalid={!!error} /></div></div>
+        <div className="form-field password-field"><div className="field-label-row"><label htmlFor="password">Password</label><button type="button" className="text-button" disabled={!credentialsEnabled} onClick={() => setRecoveryOpen(true)}>Forgot password?</button></div><div className="input-shell"><LockKeyhole size={21}/><input id="password" name="password" disabled={!credentialsEnabled} type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={e => {setPassword(e.target.value); setError("");}} aria-invalid={!!error}/><button className="visibility-button" type="button" disabled={!credentialsEnabled} aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={21}/> : <Eye size={21}/>}</button></div></div>
+        <label className="remember-option"><input type="checkbox" disabled={!credentialsEnabled} checked={remember} onChange={e => setRemember(e.target.checked)}/><span className="remember-check">{remember && <Check size={15} strokeWidth={3}/>}</span><span>Remember me on this device</span></label>
         {error && <p className="form-error" role="alert">{error}</p>}
         {notice && <div className="setup-notice" role="status"><ShieldCheck size={20}/><p>{notice}</p><button type="button" aria-label="Dismiss sign-in message" onClick={() => setNotice("")}><X size={16}/></button></div>}
-        <button type="submit" className="sign-in-button" disabled={!ready}>Sign in <ArrowRight size={20}/></button>
+        <button type="submit" className="sign-in-button" disabled={!ready || !credentialsEnabled}>Sign in <ArrowRight size={20}/></button>
       </form>
       <div className="security-note"><ShieldCheck size={14}/><span>Secure access. Connected intelligence.</span></div>
     </div>

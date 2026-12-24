@@ -1,6 +1,10 @@
 export const profiles = ["Business", "Operations", "Data", "Technology"] as const;
 export type Profile = (typeof profiles)[number];
 
+export function canEnterCredentials(selected: readonly string[]): boolean {
+  return selected.length > 0;
+}
+
 export function toggleProfile(selected: Profile[], profile: Profile): Profile[] {
   return selected.includes(profile)
     ? selected.filter(item => item !== profile)
