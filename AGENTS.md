@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Use React with TanStack Start and the existing file-based router; the BANKX login lives at the root route.
+- Keep persona selection and validation in a client-safe module with unit tests; selected profiles are requested scopes, never proof of authorization.
